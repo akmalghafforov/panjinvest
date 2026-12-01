@@ -6,8 +6,8 @@ const errors=[],writes=[],external=[];
 const tile=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aD1sAAAAASUVORK5CYII=','base64');
 await page.route('https://tile.openstreetmap.org/**',route=>route.fulfill({status:200,contentType:'image/png',body:tile}));
 page.on('pageerror',e=>errors.push(e.message));
-page.on('request',r=>{if(r.method()!=='GET')writes.push(r.url());if(!r.url().startsWith('http://127.0.0.1:8000')&&!r.url().startsWith('data:')&&!r.url().startsWith('https://tile.openstreetmap.org/'))external.push(r.url())});
-const goto=async uri=>{console.log('Checking',uri);await page.goto('http://127.0.0.1:8000'+uri,{waitUntil:'domcontentloaded'});await page.waitForTimeout(300)};
+page.on('request',r=>{if(r.method()!=='GET')writes.push(r.url());if(!r.url().startsWith((process.env.BASE_URL||'http://panjinvest.test'))&&!r.url().startsWith('data:')&&!r.url().startsWith('https://tile.openstreetmap.org/'))external.push(r.url())});
+const goto=async uri=>{console.log('Checking',uri);await page.goto((process.env.BASE_URL||'http://panjinvest.test')+uri,{waitUntil:'domcontentloaded'});await page.waitForTimeout(300)};
 for(const r of [...JSON.parse(fs.readFileSync('tests/route-matrix.json')),{path:'/missing'},{path:'/admin/missing'}]){
  await goto(r.path.replace('{id}',r.id||(r.path==='/opportunities/{id}'?'seven-lakes-guesthouses':'example-slug')));
  await expect(page.locator('body')).toHaveAttribute('data-layout',r.layout|| (r.path.startsWith('/admin')?'backend':'frontend'));

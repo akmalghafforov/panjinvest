@@ -2,6 +2,38 @@
 
 Laravel 13 and Blade presentation portal, migrated from the original React prototype. PHP 8.4+, Composer 2, and Node 22+ are required. No database or authentication starter kit is required.
 
+## Local setup (no Docker)
+
+The site runs on natively installed services at **http://panjinvest.test**, using the same "native-dev" pattern as the other local projects (mrstairs-backend etc.): system nginx with a per-site vhost, a per-site PHP-FPM pool running as your user, and config copies kept in `~/.local/share/native-dev/conf/`. Templates live in `deploy/native/`.
+
+**Prerequisites** (all already present on this machine): PHP 8.4 CLI and `php8.4-fpm` with `pdo_sqlite`, `mbstring`, `intl`, `gd`, `zip`, `bcmath`, `curl`, `xml`; nginx; Composer; Node 22 (nvm); SQLite. No MySQL, Redis or mail catcher is needed: sessions, cache and queue use SQLite and mail goes to the log.
+
+**One-time setup**
+
+```bash
+make native-install   # creates a mkcert cert for panjinvest.test if missing; sudo: installs
+                      # /etc/nginx/sites-available/panjinvest-native and
+                      # /etc/php/8.4/fpm/pool.d/panjinvest-native.conf, ensures the /etc/hosts
+                      # entry, reloads nginx and php8.4-fpm; then installs and enables the
+                      # systemd user services native-panjinvest-queue and native-panjinvest-vite
+make native-setup     # composer install, npm ci, SQLite DB, migrate, npm run build
+```
+
+**Everything starts at OS boot; no command is needed.** nginx and `php8.4-fpm` are system services. The queue worker and the Vite dev server are systemd user services (`~/.config/systemd/user/native-panjinvest-*.service`, templates in `deploy/native/`) that start at boot because lingering is enabled for the user (`loginctl enable-linger`), the same way as the other native projects' workers. The Vite service removes `public/hot` whenever it starts or stops, so if Vite is down the pages fall back to the built assets in `public/build` and never point at a dead dev server.
+
+**Daily commands** (optional)
+
+| Command | Purpose |
+| --- | --- |
+| `make native-status` | Show service state, FPM socket and HTTP status |
+| `make native-logs` | Follow worker and Vite logs (`journalctl --user -u native-panjinvest-*`); app log is `storage/logs/laravel.log` |
+| `make native-restart` | Restart the worker and Vite, e.g. after changing `.env` or job code |
+| `make native-down` / `native-up` | Stop or start the worker and Vite until next boot (`systemctl --user disable native-panjinvest-vite` to stop it starting at boot) |
+| `make native-rebuild` | Reinstall deps, rebuild assets, clear caches, migrate, restart services |
+| `make native-reset` | Back up the DB to `storage/native/`, then `migrate:fresh --seed` (asks first) |
+
+Do not use `php artisan serve`. `https://panjinvest.test` redirects to HTTP, so it never lands on another project's default HTTPS vhost.
+
 ## Docker local environment
 
 The project lives at `/home/aghafforov/Projects/investinpanjakent`. The retained Docker environment uses SQLite for sessions, cache, and queues. `APP_ENV` in `.env` selects the Docker stack. With the default local environment, run `make build` and `make up`; see [Docker operations](DEPLOYMENT.md). Existing environment files and database must be retained; migration is an explicit operator action.
@@ -10,16 +42,7 @@ Run `make help` to see all shortcuts. Frequently used commands are `make install
 
 ## Install and run
 
-```bash
-composer install
-cp .env.example .env
-php artisan key:generate
-npm ci
-npm run build
-php artisan serve
-```
-
-Open http://127.0.0.1:8000. For asset development, run `npm run dev` in a second terminal. Sessions and cache use files; the queue uses the synchronous driver. Ensure `storage` and `bootstrap/cache` are writable. For deployment, serve the `public` directory and set `APP_URL`, `APP_ENV=production`, and `APP_DEBUG=false`.
+See [Local setup (no Docker)](#local-setup-no-docker) for running at http://panjinvest.test. On a fresh clone, first run `cp .env.example .env`. For deployment, serve the `public` directory and set `APP_URL`, `APP_ENV=production`, and `APP_DEBUG=false`.
 
 ## Architecture
 
@@ -46,7 +69,7 @@ php artisan view:cache
 npm run build
 ```
 
-With Laravel running, execute `npm run test:browser`. The browser scripts use installed Chrome at `/usr/bin/google-chrome`; override with `CHROME_PATH=/path/to/chrome` if needed.
+With the site up at http://panjinvest.test, execute `npm run test:browser` (override the base with `BASE_URL=...`). The browser scripts use installed Chrome at `/usr/bin/google-chrome`; override with `CHROME_PATH=/path/to/chrome` if needed.
 
 For visual comparisons, run the reference app separately:
 

@@ -1,0 +1,28 @@
+server {
+ listen 127.0.0.1:80;
+ server_name panjinvest.test;
+ root /home/aghafforov/Projects/investinpanjakent/public;
+ index index.php;
+ client_max_body_size 20m;
+ location ~ /\.(?!well-known) { deny all; }
+ location / { try_files $uri $uri/ /index.php?$query_string; }
+ location = /index.php {
+  try_files $uri =404;
+  include fastcgi_params;
+  fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+  fastcgi_param DOCUMENT_ROOT $realpath_root;
+  fastcgi_read_timeout 300s;
+  fastcgi_pass unix:/run/php/panjinvest-native.sock;
+ }
+ location ~* \.php(?:/|$) { return 404; }
+}
+# The site is served over plain HTTP. Claim HTTPS for this name too so that
+# browsers trying https:// first land here (and come back to HTTP) instead of
+# on whichever vhost is nginx's default 443 server (mrstairs.test).
+server {
+ listen 127.0.0.1:443 ssl;
+ server_name panjinvest.test;
+ ssl_certificate /home/aghafforov/.local/share/native-dev/tls/panjinvest.pem;
+ ssl_certificate_key /home/aghafforov/.local/share/native-dev/tls/panjinvest-key.pem;
+ return 302 http://panjinvest.test$request_uri;
+}

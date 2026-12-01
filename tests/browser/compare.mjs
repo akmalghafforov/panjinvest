@@ -18,7 +18,7 @@ for(const width of [390,768,1440]){
  for(const r of cases){
   let errors=[];const handler=e=>errors.push(e.message);blade.on('pageerror',handler);
   const uri=r.path.replace('{id}','app-001');
-  await Promise.all([original.goto('http://127.0.0.1:5174'+uri,{waitUntil:'networkidle'}),blade.goto('http://127.0.0.1:8000'+uri,{waitUntil:'networkidle'})]);
+  await Promise.all([original.goto('http://127.0.0.1:5174'+uri,{waitUntil:'networkidle'}),blade.goto((process.env.BASE_URL||'http://panjinvest.test')+uri,{waitUntil:'networkidle'})]);
   if(r.path==='/data')await original.waitForTimeout(1800);
   await Promise.all([original.screenshot({path:`${out}/${width}-${r.page}-react.png`,fullPage:true}),blade.screenshot({path:`${out}/${width}-${r.page}-blade.png`,fullPage:true})]);
   const a=await original.locator('body').innerText(),b=await blade.locator('body').innerText();

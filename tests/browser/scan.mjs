@@ -7,7 +7,7 @@ const routes=JSON.parse(fs.readFileSync('tests/route-matrix.json'));
 const report=[];
 for(const route of [...routes,{path:'/missing'},{path:'/admin/missing'}]){
  errors=[];console.log('Checking',route.path);
- const response=await page.goto('http://127.0.0.1:8000'+route.path.replace('{id}','app-001'),{waitUntil:'domcontentloaded',timeout:10000});
+ const response=await page.goto((process.env.BASE_URL||'http://panjinvest.test')+route.path.replace('{id}','app-001'),{waitUntil:'domcontentloaded',timeout:10000});
  await page.waitForTimeout(150);
  report.push({path:route.path,status:response.status(),errors:[...new Set(errors)],headings:await page.locator('h1').allTextContents(),images:await page.locator('img').evaluateAll(imgs=>imgs.filter(i=>!i.complete||!i.naturalWidth).map(i=>i.src))});
 }

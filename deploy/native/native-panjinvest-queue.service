@@ -1,0 +1,13 @@
+[Unit]
+Description=investinpanjakent queue:work
+
+[Service]
+WorkingDirectory=/home/aghafforov/Projects/investinpanjakent
+Environment=PATH=/home/aghafforov/.local/share/native-dev/bin/8.4:/home/aghafforov/.nvm/versions/node/v22.20.0/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/php8.4 artisan queue:work --sleep=3 --tries=3 --max-time=3600
+Restart=always
+RestartSec=5
+TimeoutStopSec=90
+
+[Install]
+WantedBy=default.target

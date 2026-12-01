@@ -31,3 +31,4 @@ Thumbs.db
 
 .env.development
 /database/*.sqlite*
+/storage/native

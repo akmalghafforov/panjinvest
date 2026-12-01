@@ -4,7 +4,7 @@ for(const width of [390,768,1440]){
  const pages=await Promise.all([b.newPage({viewport:{width,height:1000}}),b.newPage({viewport:{width,height:1000}})]);
  await pages[0].route('https://images.unsplash.com/**',r=>{const f=images[r.request().url()];return !f||f==='unavailable.svg'?r.fulfill({status:404,body:''}):r.fulfill({path:path.resolve('resources/images',f)})});
  const shot=async label=>{for(let i=0;i<2;i++)await pages[i].screenshot({path:`${out}/${width}-${label}-${i?'blade':'react'}.png`,fullPage:true})};
- const go=async uri=>Promise.all(pages.map((p,i)=>p.goto((i?'http://127.0.0.1:8000':'http://127.0.0.1:5174')+uri,{waitUntil:'networkidle'})));
+ const go=async uri=>Promise.all(pages.map((p,i)=>p.goto((i?(process.env.BASE_URL||'http://panjinvest.test'):'http://127.0.0.1:5174')+uri,{waitUntil:'networkidle'})));
  for(const [uri,tabs] of [['/portal',['Saved','Meetings','Messages']],['/admin/applications/app-001',['Documents','Messages','Internal Notes']],['/admin/settings',['Email','Notifications','Security','Appearance']]]){
   await go(uri);
   for(const tab of tabs){for(const p of pages)await p.getByRole(iRole(p),{name:tab,exact:true}).click();await shot(uri.replaceAll('/','-')+'-'+tab.replaceAll(' ','-'))}

@@ -1,0 +1,15 @@
+[panjinvest-native]
+user = aghafforov
+group = aghafforov
+listen = /run/php/panjinvest-native.sock
+listen.owner = www-data
+listen.group = www-data
+listen.mode = 0660
+pm = ondemand
+pm.max_children = 4
+pm.process_idle_timeout = 30s
+env[HOME] = /home/aghafforov
+env[PATH] = /home/aghafforov/.local/share/native-dev/bin/8.4:/home/aghafforov/.nvm/versions/node/v22.20.0/bin:/usr/local/bin:/usr/bin:/bin
+php_admin_value[memory_limit] = 256M
+php_admin_value[upload_max_filesize] = 20M
+php_admin_value[post_max_size] = 20M

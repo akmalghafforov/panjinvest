@@ -1,0 +1,16 @@
+[Unit]
+Description=investinpanjakent Vite dev server (panjinvest.test:5173)
+
+[Service]
+WorkingDirectory=/home/aghafforov/Projects/investinpanjakent
+Environment=PATH=/home/aghafforov/.local/share/native-dev/bin/8.4:/home/aghafforov/.nvm/versions/node/v22.20.0/bin:/usr/local/bin:/usr/bin:/bin
+# A stale public/hot (left by a crash or reboot) would point pages at a dead
+# dev server; remove it on every start and stop so built assets take over.
+ExecStartPre=/bin/rm -f /home/aghafforov/Projects/investinpanjakent/public/hot
+ExecStart=/home/aghafforov/.nvm/versions/node/v22.20.0/bin/npm run dev
+ExecStopPost=/bin/rm -f /home/aghafforov/Projects/investinpanjakent/public/hot
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
